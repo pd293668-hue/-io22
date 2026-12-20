@@ -11448,10 +11448,10 @@ ${document.documentElement.outerHTML}`;
             }
           ),
           gameStage === "rescueDialogue" && /* @__PURE__ */ jsxs("div", { className: "absolute inset-0 z-[90] flex flex-col overflow-hidden bg-[#0b1119] text-white", style: { position: "absolute", inset: 0, zIndex: 210 }, children: [
-            /* @__PURE__ */ jsxs("div", { className: "relative z-10 flex items-center justify-between gap-2 border-b border-sky-300/30 bg-[#111923]/95 px-3 py-2", children: [
+            /* @__PURE__ */ jsxs("div", { className: "relative z-10 flex items-center justify-between gap-2 border-b border-orange-300/50 bg-[#111318]/95 px-3 py-2", children: [
               /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-                /* @__PURE__ */ jsx("span", { className: "rounded-lg border border-sky-300/60 bg-slate-900 px-3 py-1.5 text-xs font-black", children: currentRescueScene.view === "radio" ? "РАЦИЯ" : currentRescueScene.view === "pedals" ? "ПЕДАЛИ" : "ЛОБОВОЕ" }),
-                /* @__PURE__ */ jsx("span", { className: "text-[10px] sm:text-xs font-bold tracking-wider text-sky-200", children: "МАРШРУТ · КОЛОНИЯ СЕВЕР-7" })
+                /* @__PURE__ */ jsx("span", { className: "rounded-lg border border-orange-300/80 bg-slate-900 px-3 py-1.5 text-xs font-black", children: currentRescueScene.view === "radio" ? "РАЦИЯ" : currentRescueScene.view === "pedals" ? "ПЕДАЛИ" : "ЛОБОВОЕ" }),
+                /* @__PURE__ */ jsx("span", { className: "text-[10px] sm:text-xs font-bold tracking-wider text-orange-100", children: "МАРШРУТ · КОЛОНИЯ СЕВЕР-7" })
               ] }),
               /* @__PURE__ */ jsxs("div", { className: "rounded-full bg-neutral-900/95 px-3 py-1.5 text-xs font-black text-amber-200", children: ["СКОРОСТЬ ", currentRescueScene.speed, " КМ/Ч"] })
             ] }),
@@ -11459,8 +11459,8 @@ ${document.documentElement.outerHTML}`;
             /* @__PURE__ */ jsxs("div", { className: "absolute z-20 rounded-2xl border border-orange-400/80 bg-black/90 px-3 py-3 sm:px-5 sm:py-4 shadow-[0_-8px_30px_rgba(0,0,0,.55)]", style: { position: "absolute", left: 12, bottom: 12, width: "min(500px, calc(100% - 24px))", maxHeight: "48%", overflowY: "auto", zIndex: 230, boxShadow: "0 0 24px rgba(249,115,22,.2), inset 0 1px 0 rgba(255,255,255,.7)" }, children: [
               /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs font-black", children: [
                 /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-                  /* @__PURE__ */ jsx("span", { className: "rounded-full bg-amber-700 px-3 py-1 text-white", children: currentRescueScene.speaker.toUpperCase() }),
-                  /* @__PURE__ */ jsx("span", { className: "text-emerald-300", children: `${currentRescueScene.freq} · ${currentRescueScene.station}` })
+                  /* @__PURE__ */ jsx("span", { className: "rounded-full bg-orange-500 px-3 py-1 text-black", children: currentRescueScene.speaker.toUpperCase() }),
+                  /* @__PURE__ */ jsx("span", { className: "text-orange-200", children: `${currentRescueScene.freq} · ${currentRescueScene.station}` })
                 ] }),
                 /* @__PURE__ */ jsx("span", { className: "text-slate-300", children: `СЦЕНА ${rescueDialogueIndex + 1} / ${RESCUE_DRIVE_SCENES.length}` })
               ] }),
@@ -11498,7 +11498,17 @@ ${document.documentElement.outerHTML}`;
             ] })
           ] }),
           gameStage === "weddingExpertPlus" && /* @__PURE__ */ jsx(WeddingExpertChapter, {
-            onFinish: () => { setHeroLine("Свадьба состоялась. Город теперь знает легенду Алёши и Геннадия."); setGameStage("play"); setIsPlaying(true); },
+            onFinish: () => {
+              const p = mainWorldPlayerRef.current;
+              const pos = rescueReturnPositionRef.current;
+              if (p && pos) { p.x = pos.x; p.y = pos.y; p.vx = 0; p.vy = 0; p.angle = pos.angle || 0; p.insideBuildingId = null; p.currentFloor = 1; }
+              const mission = districtDefenseRef.current;
+              if (mission) { mission.status = "idle"; mission.fade = 0; mission.rescueCar = null; mission.heroInCar = false; mission.pendingStartTimer = -1; }
+              setDistrictDefenseUi((prev) => ({ ...prev, status: "idle", message: "СВАДЬБА ЗАВЕРШЕНА · ГОРОД СНОВА ОТКРЫТ" }));
+              setHeroLine("Свадьба состоялась. Город теперь знает легенду Алёши и Геннадия.");
+              setGameStage("play");
+              setIsPlaying(true);
+            },
             onMenu: () => { setGameStage("menu"); setIsPlaying(false); }
           }),
         ] }),
