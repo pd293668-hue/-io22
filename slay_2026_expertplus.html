@@ -2699,6 +2699,7 @@ function Widget() {
   const canvasRef = useRef(null);
   const mainWorldPlayerRef = useRef(null);
   const rescueReturnPositionRef = useRef(null);
+  const weddingBossStartRef = useRef(() => {});
   const districtDefenseRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(
     () => typeof window !== "undefined" ? !window.matchMedia("(prefers-reduced-motion: reduce)").matches : true
@@ -4131,7 +4132,20 @@ function Widget() {
       const opkaBoss = spawnPedestrian(855, 1380, false, "slay_boss");
       if (opkaBoss) { opkaBoss.isSlayBoss = true; opkaBoss.bossIndex = 1; opkaBoss.bossName = "5OPKA"; opkaBoss.bossHp = 145; opkaBoss.bossMaxHp = 145; opkaBoss.bossAttackCooldown = 2.2; opkaBoss.bossDefeated = false; opkaBoss.shirtColor = "#18181b"; opkaBoss.pantsColor = "#111827"; opkaBoss.hatKind = "shades"; opkaBoss.homeBounds = { minX: 820, maxX: 900, minY: 1350, maxY: 1420 }; opkaBoss.dialogueLines = ["5OPKA: ну что, начинаем?", "5OPKA: это мой раунд!"]; slayBosses.push(opkaBoss); }
       const bratBoss = spawnPedestrian(925, 1390, false, "slay_boss");
-      if (bratBoss) { bratBoss.isSlayBoss = true; bratBoss.bossIndex = 2; bratBoss.bossName = "БРАТИШКИН"; bratBoss.bossHp = 155; bratBoss.bossMaxHp = 155; bratBoss.bossAttackCooldown = 2.0; bratBoss.bossDefeated = false; bratBoss.shirtColor = "#1d4ed8"; bratBoss.pantsColor = "#0f172a"; bratBoss.hatKind = "hood"; bratBoss.homeBounds = { minX: 900, maxX: 990, minY: 1350, maxY: 1430 }; bratBoss.dialogueLines = ["Братишкин: ну привет!", "Братишкин: выходи на арену!"]; slayBosses.push(bratBoss); }
+      if (bratBoss) { bratBoss.isSlayBoss = true; bratBoss.bossIndex = 2; bratBoss.bossName = "БРАТИШКИН"; bratBoss.bossHp = 155; bratBoss.bossMaxHp = 155; bratBoss.bossAttackCooldown = 2.0; bratBoss.bossDefeated = false; bratBoss.shirtColor = "#1d4ed8"; bratBoss.pantsColor = "#0f172a"; bratBoss.hatKind = "hood"; bratBoss.homeBounds = { minX: 900, maxX: 990, minY: 1350, maxY: 1430 }; bratBoss.dialogueLines = ["Братишкин: ну привет!", "Братишкин: выходи на арену!"]; slayBosses.push(bratBoss); } 
+      // Wedding Expert++ boss: a real pedestrian entity using the city's rig, hit reactions and combat pipeline.
+      const weddingBoss = spawnPedestrian(1038, 1338, false, "slay_boss");
+      if (weddingBoss) {
+        weddingBoss.isSlayBoss = true; weddingBoss.bossIndex = 3;
+        weddingBoss.bossName = "14879 · КРЫЛАТЫЙ АРХОНТ";
+        weddingBoss.bossHp = 980; weddingBoss.bossMaxHp = 980;
+        weddingBoss.bossAttackCooldown = 1.15; weddingBoss.bossDefeated = false;
+        weddingBoss.shirtColor = "#f97316"; weddingBoss.pantsColor = "#171717";
+        weddingBoss.hatKind = "crown"; weddingBoss.homeBounds = { minX: 985, maxX: 1110, minY: 1280, maxY: 1405 };
+        weddingBoss.dialogueLines = ["14879: Вы пришли праздновать? Сначала переживите мой финальный раунд.", "14879: Этот город станет моей ареной!"];
+        weddingBoss.isWeddingBoss = true;
+        slayBosses.push(weddingBoss);
+      }
       for (let rg = 0; rg < 8; rg++) {
         const guest = spawnPedestrian(850 + (rg % 4) * 42, 1320 + Math.floor(rg / 4) * 72, rg % 2 === 0, "restaurant_guest");
         if (guest) { guest.speed = 13 + (rg % 3) * 4; guest.hasPhone = rg % 3 === 1; guest.homeBounds = { minX: 842, maxX: 1002, minY: 1275, maxY: 1435 }; guest.dialogueLines = ["Официант, можно меню SLAY?", "Какой вид со столика!", "После премии идём на танцпол."]; guest.speechCooldown = 4 + rg; }
@@ -4557,6 +4571,21 @@ function Widget() {
       setBossHud({ name: firstBoss.bossName, hp: firstBoss.bossHp, max: firstBoss.bossMaxHp, round: 1 });
       speechBubbles.push({ id: nextEntityId++, npcId: -1, x: 710, y: 1240, text: "SLAY 2026 · ОДНОРАЗОВАЯ БИТВА БОССОВ НАЧАЛАСЬ!", timer: 5.2 });
       playSynthSfx("boss"); heroSpeak("SLAY 2026! Ну что, кто первый?", true);
+    };
+    weddingBossStartRef.current = () => {
+      const boss = slayBosses.find((ped) => ped.isWeddingBoss);
+      if (!boss || !player) { heroSpeak("Боевая арена ещё загружается.", true); return; }
+      for (const ped of slayBosses) { if (ped !== boss) ped.bossDefeated = true; }
+      boss.bossHp = boss.bossMaxHp; boss.bossDefeated = false;
+      boss.state = "idle"; boss.speed = 34; boss.x = 1045; boss.y = 1338;
+      slayBossState.started = true; slayBossState.completed = false; slayBossState.activeBossIndex = 3;
+      player.x = 860; player.y = 1338; player.vx = 0; player.vy = 0;
+      player.angle = 0; player.ammo = MAGAZINE_SIZE; player.reloadTimer = 0;
+      setAmmoCount(player.ammo); setIsReloading(false);
+      setBossHud({ name: boss.bossName, hp: boss.bossHp, max: boss.bossMaxHp, round: 1 });
+      setHeroLine("СВАДЬБА ПРЕРВАНА! 14879 вышел на арену. Огонь!");
+      speechBubbles.push({ id: nextEntityId++, npcId: -1, x: 900, y: 1260, text: "СВАДЕБНАЯ АРЕНА · EXPERT++ · БОСС 14879", timer: 6 });
+      playSynthSfx("boss"); setGameStage("play"); setIsPlaying(true);
     };
     const damageSlayBoss = (ped, damage, hitX, hitY, dirX = 0, dirY = 0) => {
       if (!ped?.isSlayBoss || !slayBossState.started || ped.bossDefeated || ped.bossIndex !== slayBossState.activeBossIndex) return false;
@@ -11512,7 +11541,7 @@ ${document.documentElement.outerHTML}`;
                 setDistrictDefenseUi((prev) => ({ ...prev, status: "idle", message: "ГЕННАДИЙ СПАСЁН · ОПЕРАЦИЯ ЗАВЕРШЕНА" }));
                 setGameStage("play"); setIsPlaying(true);
               }, className: "bg-emerald-700 hover:bg-emerald-600 text-white font-black", children: "Продолжить игру →" }),
-              /* @__PURE__ */ jsx(Button, { onClick: () => { setIsPlaying(false); setGameStage("weddingExpertPlus"); }, className: "bg-orange-500 hover:bg-orange-400 text-black font-black border border-white/80", children: "На свадьбу · EXPERT++ →" })
+              /* @__PURE__ */ jsx(Button, { onClick: () => weddingBossStartRef.current?.(), className: "bg-orange-500 hover:bg-orange-400 text-black font-black border border-white/80", children: "Свадебная битва · EXPERT++ →" })
             ] })
           ] }),
           gameStage === "weddingExpertPlus" && /* @__PURE__ */ jsx(WeddingExpertChapter, {
