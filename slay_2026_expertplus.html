@@ -4146,6 +4146,22 @@ function Widget() {
         weddingBoss.isWeddingBoss = true;
         slayBosses.push(weddingBoss);
       }
+      // Wedding crowd: ordinary city pedestrians, not flat sprites; bullets and explosions use the original ragdoll/physics pipeline.
+      const weddingGuestLines = ["Где кольца?!", "Это точно свадебный банкет?!", "Я пришёл только за тортом!", "Охрана, что происходит?!"];
+      for (let guestIndex = 0; guestIndex < 12; guestIndex++) {
+        const gx = 900 + (guestIndex % 4) * 58 + (Math.random() - 0.5) * 12;
+        const gy = 1215 + Math.floor(guestIndex / 4) * 62 + (Math.random() - 0.5) * 12;
+        const guest = spawnPedestrian(gx, gy, guestIndex % 2 === 0, "restaurant_guest");
+        if (guest) {
+          guest.shirtColor = ["#f8fafc", "#f97316", "#334155", "#7c2d12"][guestIndex % 4];
+          guest.pantsColor = ["#111827", "#292524", "#475569"][guestIndex % 3];
+          guest.speed = 8 + (guestIndex % 4) * 3;
+          guest.homeBounds = { minX: 880, maxX: 1120, minY: 1180, maxY: 1450 };
+          guest.dialogueLines = weddingGuestLines;
+          guest.speechCooldown = 2 + guestIndex * 0.2;
+          guest.isWeddingGuest = true;
+        }
+      }
       for (let rg = 0; rg < 8; rg++) {
         const guest = spawnPedestrian(850 + (rg % 4) * 42, 1320 + Math.floor(rg / 4) * 72, rg % 2 === 0, "restaurant_guest");
         if (guest) { guest.speed = 13 + (rg % 3) * 4; guest.hasPhone = rg % 3 === 1; guest.homeBounds = { minX: 842, maxX: 1002, minY: 1275, maxY: 1435 }; guest.dialogueLines = ["Официант, можно меню SLAY?", "Какой вид со столика!", "После премии идём на танцпол."]; guest.speechCooldown = 4 + rg; }
