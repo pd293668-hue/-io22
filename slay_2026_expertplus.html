@@ -4133,39 +4133,6 @@ function Widget() {
       if (opkaBoss) { opkaBoss.isSlayBoss = true; opkaBoss.bossIndex = 1; opkaBoss.bossName = "5OPKA"; opkaBoss.bossHp = 145; opkaBoss.bossMaxHp = 145; opkaBoss.bossAttackCooldown = 2.2; opkaBoss.bossDefeated = false; opkaBoss.shirtColor = "#18181b"; opkaBoss.pantsColor = "#111827"; opkaBoss.hatKind = "shades"; opkaBoss.homeBounds = { minX: 820, maxX: 900, minY: 1350, maxY: 1420 }; opkaBoss.dialogueLines = ["5OPKA: ну что, начинаем?", "5OPKA: это мой раунд!"]; slayBosses.push(opkaBoss); }
       const bratBoss = spawnPedestrian(925, 1390, false, "slay_boss");
       if (bratBoss) { bratBoss.isSlayBoss = true; bratBoss.bossIndex = 2; bratBoss.bossName = "БРАТИШКИН"; bratBoss.bossHp = 155; bratBoss.bossMaxHp = 155; bratBoss.bossAttackCooldown = 2.0; bratBoss.bossDefeated = false; bratBoss.shirtColor = "#1d4ed8"; bratBoss.pantsColor = "#0f172a"; bratBoss.hatKind = "hood"; bratBoss.homeBounds = { minX: 900, maxX: 990, minY: 1350, maxY: 1430 }; bratBoss.dialogueLines = ["Братишкин: ну привет!", "Братишкин: выходи на арену!"]; slayBosses.push(bratBoss); } 
-      // Wedding Expert++ boss: a real pedestrian entity using the city's rig, hit reactions and combat pipeline.
-      const weddingBoss = spawnPedestrian(1038, 1338, false, "slay_boss");
-      if (weddingBoss) {
-        weddingBoss.isSlayBoss = true; weddingBoss.bossIndex = 3;
-        weddingBoss.bossName = "14879 · КРЫЛАТЫЙ АРХОНТ";
-        weddingBoss.bossHp = 980; weddingBoss.bossMaxHp = 980;
-        weddingBoss.bossAttackCooldown = 1.15; weddingBoss.bossDefeated = false;
-        weddingBoss.shirtColor = "#f97316"; weddingBoss.pantsColor = "#171717";
-        weddingBoss.hatKind = "crown"; weddingBoss.homeBounds = { minX: 985, maxX: 1110, minY: 1280, maxY: 1405 };
-        weddingBoss.dialogueLines = ["14879: Вы пришли праздновать? Сначала переживите мой финальный раунд.", "14879: Этот город станет моей ареной!"];
-        weddingBoss.isWeddingBoss = true;
-        slayBosses.push(weddingBoss);
-      }
-      // Wedding crowd: ordinary city pedestrians, not flat sprites; bullets and explosions use the original ragdoll/physics pipeline.
-      const weddingGuestLines = ["Где кольца?!", "Это точно свадебный банкет?!", "Я пришёл только за тортом!", "Охрана, что происходит?!"];
-      for (let guestIndex = 0; guestIndex < 12; guestIndex++) {
-        const gx = 900 + (guestIndex % 4) * 58 + (Math.random() - 0.5) * 12;
-        const gy = 1215 + Math.floor(guestIndex / 4) * 62 + (Math.random() - 0.5) * 12;
-        const guest = spawnPedestrian(gx, gy, guestIndex % 2 === 0, "restaurant_guest");
-        if (guest) {
-          guest.shirtColor = ["#f8fafc", "#f97316", "#334155", "#7c2d12"][guestIndex % 4];
-          guest.pantsColor = ["#111827", "#292524", "#475569"][guestIndex % 3];
-          guest.speed = 8 + (guestIndex % 4) * 3;
-          guest.homeBounds = { minX: 880, maxX: 1120, minY: 1180, maxY: 1450 };
-          guest.dialogueLines = weddingGuestLines;
-          guest.speechCooldown = 2 + guestIndex * 0.2;
-          guest.isWeddingGuest = true;
-        }
-      }
-      for (let rg = 0; rg < 8; rg++) {
-        const guest = spawnPedestrian(850 + (rg % 4) * 42, 1320 + Math.floor(rg / 4) * 72, rg % 2 === 0, "restaurant_guest");
-        if (guest) { guest.speed = 13 + (rg % 3) * 4; guest.hasPhone = rg % 3 === 1; guest.homeBounds = { minX: 842, maxX: 1002, minY: 1275, maxY: 1435 }; guest.dialogueLines = ["Официант, можно меню SLAY?", "Какой вид со столика!", "После премии идём на танцпол."]; guest.speechCooldown = 4 + rg; }
-      }
       for (let d = 0; d < 48; d++) {
         const dx = 205 + d % 12 * 43 + (Math.random() - 0.5) * 18;
         const dy = 1370 + Math.floor(d / 12) * 34 + (Math.random() - 0.5) * 18;
@@ -4589,18 +4556,58 @@ function Widget() {
       playSynthSfx("boss"); heroSpeak("SLAY 2026! Ну что, кто первый?", true);
     };
     weddingBossStartRef.current = () => {
-      const boss = slayBosses.find((ped) => ped.isWeddingBoss);
-      if (!boss || !player) { heroSpeak("Боевая арена ещё загружается.", true); return; }
-      for (const ped of slayBosses) { if (ped !== boss) ped.bossDefeated = true; }
-      boss.bossHp = boss.bossMaxHp; boss.bossDefeated = false;
-      boss.state = "idle"; boss.speed = 34; boss.x = 1045; boss.y = 1338;
-      slayBossState.started = true; slayBossState.completed = false; slayBossState.activeBossIndex = 3;
-      player.x = 860; player.y = 1338; player.vx = 0; player.vy = 0;
-      player.angle = 0; player.ammo = MAGAZINE_SIZE; player.reloadTimer = 0;
-      setAmmoCount(player.ammo); setIsReloading(false);
-      setBossHud({ name: boss.bossName, hp: boss.bossHp, max: boss.bossMaxHp, round: 1 });
-      setHeroLine("СВАДЬБА ПРЕРВАНА! 14879 вышел на арену. Огонь!");
-      speechBubbles.push({ id: nextEntityId++, npcId: -1, x: 900, y: 1260, text: "СВАДЕБНАЯ АРЕНА · EXPERT++ · БОСС 14879", timer: 6 });
+      if (!player) return;
+      // Replace the city layout in-place: the same world engine now runs a separate wedding district.
+      pedestrians.length = 0; slayBosses.length = 0; vehicles.length = 0; props.length = 0;
+      bullets.length = 0; casings.length = 0; decals.length = 0; particles.length = 0;
+      buildingFragments.length = 0; wallBreaches.length = 0;
+      buildings.splice(0, buildings.length,
+        { id:"wedding_church", kind:"exterior", name:"ЦЕРКОВЬ · ЦЕРЕМОНИЯ", x:170, y:105, w:520, h:300, heightZ:58, facadeStyle:"stone", roofStyle:"tile", color:"#e8dfcf", roofColor:"#9b7b68", doors:[], windows:[] },
+        { id:"wedding_hall", kind:"exterior", name:"БАНКЕТНЫЙ ДВОРЕЦ", x:1580, y:105, w:650, h:360, heightZ:64, facadeStyle:"brick", roofStyle:"tile", color:"#f1d7bd", roofColor:"#8b5e52", doors:[], windows:[] },
+        { id:"wedding_parking", kind:"exterior", name:"СВАДЕБНАЯ ПАРКОВКА", x:150, y:790, w:520, h:280, heightZ:28, facadeStyle:"concrete", roofStyle:"flat", color:"#d8d2c7", roofColor:"#77736e", doors:[], windows:[] },
+        { id:"wedding_stage", kind:"exterior", name:"АРЕНА 14879", x:1570, y:790, w:650, h:400, heightZ:46, facadeStyle:"brick", roofStyle:"flat", color:"#e8c7a8", roofColor:"#783f38", doors:[], windows:[] }
+      );
+      buildingSections.splice(0, buildingSections.length);
+      for (const b of buildings) {
+        const cols = 4, rows = 2;
+        for (let row=0; row<rows; row++) for (let col=0; col<cols; col++) {
+          const x=b.x+col*b.w/cols, y=b.y+row*b.h/rows;
+          buildingSections.push({ id:b.id+"_section_"+row+"_"+col, buildingId:b.id, x,y,w:b.w/cols,h:b.h/rows, originalX:x,originalY:y,originalAngle:0,material:"brick",color:b.color,roofColor:b.roofColor,destroyed:false,rebuilding:false,destroyedAt:0,restoreAt:0,rebuildStarted:0,rebuildProgress:0 });
+        }
+      }
+      // Wedding decorations are physical props handled by the regular collision and explosion systems.
+      for (let i=0;i<18;i++) spawnProp(i%3===0?"barrel":"trashcan", 760+(i%6)*145, 790+Math.floor(i/6)*115);
+      for (let i=0;i<8;i++) {
+        const car=spawnVehicle(120+(i%4)*190, i%4);
+        car.color=["#f8fafc","#d6b98c","#111827","#f1f5f9"][i%4];
+      }
+      const guestLines=["Где кольца?!","Это свадьба или финальный рейд?!","Торт ещё цел?!","Охрана, к алтарю!"];
+      for (let i=0;i<28;i++) {
+        const x=760+(i%7)*72+(Math.random()-.5)*12, y=250+Math.floor(i/7)*95;
+        const guest=spawnPedestrian(x,y,i%2===0,"restaurant_guest");
+        if (guest) { guest.shirtColor=["#fff7ed","#f8fafc","#f97316","#334155"][i%4]; guest.pantsColor="#1f2937"; guest.speed=10+(i%4)*3; guest.homeBounds={minX:720,maxX:1330,minY:180,maxY:650}; guest.dialogueLines=guestLines; guest.isWeddingGuest=true; }
+      }
+      for (let i=0;i<10;i++) {
+        const guest=spawnPedestrian(880+(i%5)*90, 1010+Math.floor(i/5)*70, i%2===0, "restaurant_guest");
+        if (guest) { guest.shirtColor=i%2?"#f97316":"#f8fafc"; guest.speed=12; guest.homeBounds={minX:760,maxX:1400,minY:950,maxY:1160}; guest.dialogueLines=guestLines; guest.isWeddingGuest=true; }
+      }
+      const boss=spawnPedestrian(1840, 1000, false, "slay_boss");
+      if (boss) {
+        boss.isSlayBoss=true; boss.isWeddingBoss=true; boss.bossIndex=0;
+        boss.bossName="14879 · КРЫЛАТЫЙ АРХОНТ"; boss.bossHp=980; boss.bossMaxHp=980;
+        boss.bossAttackCooldown=1.1; boss.bossDefeated=false; boss.shirtColor="#f97316";
+        boss.pantsColor="#171717"; boss.hatKind="crown";
+        boss.homeBounds={minX:1680,maxX:2110,minY:860,maxY:1140};
+        boss.dialogueLines=["14879: Вы пришли праздновать? Сначала переживите мой финальный раунд.","14879: Эта свадьба станет моей ареной!"];
+        slayBosses.push(boss);
+      }
+      slayBossState.started=true; slayBossState.completed=false; slayBossState.activeBossIndex=0;
+      player.x=900; player.y=710; player.vx=0; player.vy=0; player.angle=0;
+      player.ammo=MAGAZINE_SIZE; player.reloadTimer=0; player.insideBuildingId=null; player.currentFloor=1;
+      setAmmoCount(MAGAZINE_SIZE); setIsReloading(false);
+      setBossHud({name:boss?.bossName||"14879 · КРЫЛАТЫЙ АРХОНТ",hp:boss?.bossHp||980,max:boss?.bossMaxHp||980,round:1});
+      setHeroLine("НОВАЯ КАРТА: СВАДЕБНЫЙ РАЙОН · 14879 ВЫШЕЛ НА АРЕНУ. ОГОНЬ!");
+      speechBubbles.push({id:nextEntityId++,npcId:-1,x:1200,y:740,text:"СВАДЕБНЫЙ РАЙОН · ЦЕРКОВЬ · БАНКЕТ · ПАРКОВКА · АРЕНА 14879",timer:8});
       playSynthSfx("boss"); setGameStage("play"); setIsPlaying(true);
     };
     const damageSlayBoss = (ped, damage, hitX, hitY, dirX = 0, dirY = 0) => {
@@ -11557,20 +11564,13 @@ ${document.documentElement.outerHTML}`;
                 setDistrictDefenseUi((prev) => ({ ...prev, status: "idle", message: "ГЕННАДИЙ СПАСЁН · ОПЕРАЦИЯ ЗАВЕРШЕНА" }));
                 setGameStage("play"); setIsPlaying(true);
               }, className: "bg-emerald-700 hover:bg-emerald-600 text-white font-black", children: "Продолжить игру →" }),
-              /* @__PURE__ */ jsx(Button, { onClick: () => weddingBossStartRef.current?.(), className: "bg-orange-500 hover:bg-orange-400 text-black font-black border border-white/80", children: "Свадебная битва · EXPERT++ →" })
             ] })
           ] }),
           gameStage === "weddingExpertPlus" && /* @__PURE__ */ jsx(WeddingExpertChapter, {
             onFinish: () => {
-              const p = mainWorldPlayerRef.current;
-              const pos = rescueReturnPositionRef.current;
-              if (p && pos) { p.x = pos.x; p.y = pos.y; p.vx = 0; p.vy = 0; p.angle = pos.angle || 0; p.insideBuildingId = null; p.currentFloor = 1; }
               const mission = districtDefenseRef.current;
               if (mission) { mission.status = "idle"; mission.fade = 0; mission.rescueCar = null; mission.heroInCar = false; mission.pendingStartTimer = -1; }
-              setDistrictDefenseUi((prev) => ({ ...prev, status: "idle", message: "СВАДЬБА ЗАВЕРШЕНА · ГОРОД СНОВА ОТКРЫТ" }));
-              setHeroLine("Свадьба состоялась. Город теперь знает легенду Алёши и Геннадия.");
-              setGameStage("play");
-              setIsPlaying(true);
+              weddingBossStartRef.current?.();
             },
             onMenu: () => { setGameStage("menu"); setIsPlaying(false); }
           }),
