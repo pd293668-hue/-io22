@@ -4561,11 +4561,21 @@ function Widget() {
       pedestrians.length = 0; slayBosses.length = 0; vehicles.length = 0; props.length = 0;
       bullets.length = 0; casings.length = 0; decals.length = 0; particles.length = 0;
       buildingFragments.length = 0; wallBreaches.length = 0;
+      const weddingBuilding = (id,name,x,y,w,h,heightZ,color,roofColor,facadeStyle="brick") => ({
+        id, kind:"exterior", name, x,y,w,h,heightZ, facadeStyle, roofStyle:"gravel",
+        color, roofColor, awningColor:"#f8fafc", awningSide:"bottom",
+        graffitiText:name, graffitiColor:"#fef3c7", roofAlpha:1, roofSlide:0,
+        doors:[{x:x+w/2,y:y+h,width:86,side:"bottom",openAmount:0,isDouble:true,label:"Вход · "+name}],
+        windows:[
+          {id:nextEntityId++,x1:x+35,y1:y+h,x2:x+w*0.38,y2:y+h,broken:false,hp:30},
+          {id:nextEntityId++,x1:x+w*0.62,y1:y+h,x2:x+w-35,y2:y+h,broken:false,hp:30}
+        ]
+      });
       buildings.splice(0, buildings.length,
-        { id:"wedding_church", kind:"exterior", name:"ЦЕРКОВЬ · ЦЕРЕМОНИЯ", x:170, y:105, w:520, h:300, heightZ:58, facadeStyle:"stone", roofStyle:"tile", color:"#e8dfcf", roofColor:"#9b7b68", doors:[], windows:[] },
-        { id:"wedding_hall", kind:"exterior", name:"БАНКЕТНЫЙ ДВОРЕЦ", x:1580, y:105, w:650, h:360, heightZ:64, facadeStyle:"brick", roofStyle:"tile", color:"#f1d7bd", roofColor:"#8b5e52", doors:[], windows:[] },
-        { id:"wedding_parking", kind:"exterior", name:"СВАДЕБНАЯ ПАРКОВКА", x:150, y:790, w:520, h:280, heightZ:28, facadeStyle:"concrete", roofStyle:"flat", color:"#d8d2c7", roofColor:"#77736e", doors:[], windows:[] },
-        { id:"wedding_stage", kind:"exterior", name:"АРЕНА 14879", x:1570, y:790, w:650, h:400, heightZ:46, facadeStyle:"brick", roofStyle:"flat", color:"#e8c7a8", roofColor:"#783f38", doors:[], windows:[] }
+        weddingBuilding("wedding_church","ЦЕРКОВЬ · ЦЕРЕМОНИЯ",120,80,440,300,58,"#e8dfcf","#9b7b68","concrete"),
+        weddingBuilding("wedding_hall","БАНКЕТНЫЙ ДВОРЕЦ",1380,80,460,300,64,"#f1d7bd","#8b5e52"),
+        weddingBuilding("wedding_parking","СВАДЕБНАЯ ПАРКОВКА",120,790,440,280,28,"#d8d2c7","#77736e","concrete"),
+        weddingBuilding("wedding_stage","АРЕНА 14879",1580,790,560,400,46,"#e8c7a8","#783f38")
       );
       buildingSections.splice(0, buildingSections.length);
       for (const b of buildings) {
@@ -4576,16 +4586,16 @@ function Widget() {
         }
       }
       // Wedding decorations are physical props handled by the regular collision and explosion systems.
-      for (let i=0;i<18;i++) spawnProp(i%3===0?"barrel":"trashcan", 760+(i%6)*145, 790+Math.floor(i/6)*115);
+      for (let i=0;i<8;i++) spawnProp("trashcan", 610+(i%4)*120, 790+Math.floor(i/4)*115);
       for (let i=0;i<8;i++) {
         const car=spawnVehicle(120+(i%4)*190, i%4);
         car.color=["#f8fafc","#d6b98c","#111827","#f1f5f9"][i%4];
       }
       const guestLines=["Где кольца?!","Это свадьба или финальный рейд?!","Торт ещё цел?!","Охрана, к алтарю!"];
-      for (let i=0;i<28;i++) {
-        const x=760+(i%7)*72+(Math.random()-.5)*12, y=250+Math.floor(i/7)*95;
+      for (let i=0;i<12;i++) {
+        const x=650+(i%4)*82+(Math.random()-.5)*12, y=250+Math.floor(i/4)*70;
         const guest=spawnPedestrian(x,y,i%2===0,"restaurant_guest");
-        if (guest) { guest.shirtColor=["#fff7ed","#f8fafc","#f97316","#334155"][i%4]; guest.pantsColor="#1f2937"; guest.speed=10+(i%4)*3; guest.homeBounds={minX:720,maxX:1330,minY:180,maxY:650}; guest.dialogueLines=guestLines; guest.isWeddingGuest=true; }
+        if (guest) { guest.shirtColor=["#fff7ed","#f8fafc","#f97316","#334155"][i%4]; guest.pantsColor="#1f2937"; guest.speed=10+(i%4)*3; guest.homeBounds={minX:610,maxX:1040,minY:210,maxY:480}; guest.dialogueLines=guestLines; guest.isWeddingGuest=true; }
       }
       for (let i=0;i<10;i++) {
         const guest=spawnPedestrian(880+(i%5)*90, 1010+Math.floor(i/5)*70, i%2===0, "restaurant_guest");
@@ -4602,7 +4612,7 @@ function Widget() {
         slayBosses.push(boss);
       }
       slayBossState.started=true; slayBossState.completed=false; slayBossState.activeBossIndex=0;
-      player.x=900; player.y=710; player.vx=0; player.vy=0; player.angle=0;
+      player.x=650; player.y=430; player.vx=0; player.vy=0; player.angle=0;
       player.ammo=MAGAZINE_SIZE; player.reloadTimer=0; player.insideBuildingId=null; player.currentFloor=1;
       setAmmoCount(MAGAZINE_SIZE); setIsReloading(false);
       setBossHud({name:boss?.bossName||"14879 · КРЫЛАТЫЙ АРХОНТ",hp:boss?.bossHp||980,max:boss?.bossMaxHp||980,round:1});
