@@ -531,15 +531,24 @@ const balconyMetal=detailMat(0x343b3d,0.68,0.42);
   addTube(scene,overheadMat,[x1,8.5,z1],[x2,8.5,z2],0.025);
   addTube(scene,overheadMat,[x1,9.0,z1+2],[x2,9.0,z2+2],0.018);
 });
-function addBalcony(x,y,z,side=1) {
-  const g=new THREE.Group(); g.position.set(x,y,z);
+function addBalcony(x,y,z,rotationY=0) {
+  const g=new THREE.Group();
+  g.position.set(x,y,z);
+  g.rotation.y=rotationY;
+  // Плита примыкает задним краем к фасаду; ограждение находится с внешней стороны.
   addBox(g,rustMetal,0,0,0,2.7,0.12,1.25);
   addBox(g,rustMetal,0,0.62,-0.55,2.7,1.15,0.07);
   for(let i=-1;i<=1;i++) addBox(g,balconyMetal,i*0.88,0.58,0.55,0.055,1.1,0.055);
   addBox(g,balconyMetal,0,1.12,0.55,2.8,0.06,0.06);
   scene.add(g);
 }
-[[-128,5,18],[128,6,-18],[192,5,82],[-192,6,-82],[64,5,192]].forEach(p=>addBalcony(p[0],p[1],p[2]));
+// Балконы установлены на фасадах существующих жилых корпусов, а не в произвольных точках карты.
+// Для первых двух корпусов наружная сторона фасада направлена к -Z; третий развернут на 180°.
+[
+  [-104,5.0,11.375,0], [-88,9.8,11.375,0],
+  [153,5.0,75.375,0], [167,9.3,75.375,0],
+  [-167,5.0,-75.375,Math.PI], [-153,9.3,-75.375,Math.PI]
+].forEach(p=>addBalcony(p[0],p[1],p[2],p[3]));
 // Туман, пасмурный тонмаппинг и мягкие контактные тени усиливают читаемость материалов.
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
@@ -865,7 +874,8 @@ function animate(now) {
   const pois = [
     { x: 0, z: 128, c: "#f59e0b" }, { x: 0, z: -48, c: "#38bdf8" },
     { x: -128, z: 0, c: "#38bdf8" }, { x: 128, z: 64, c: "#38bdf8" },
-    { x: 32, z: 32, c: "#fde047" }, { x: 0, z: 18, c: "#34d399" }
+    { x: 32, z: 32, c: "#fde047" }, { x: 0, z: 18, c: "#34d399" },
+    { x: 96, z: 96, c: "#fb923c" }
   ];
   const blips = pois.map((p) => {
     const pt = toRadar(p.x, p.z);
