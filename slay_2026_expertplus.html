@@ -403,6 +403,7 @@ for (let ix = 0; ix < roadCoords.length - 1; ix++) {
 }
 
 
+try {
 // 5A. Расширенная авторская архитектура: открытый жилой блок, двор и промышленный проход
 // Компоновка вдохновлена реальными восточноевропейскими кварталами, но планировка оригинальная.
 const detailMat = (color, roughness=0.88, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
@@ -541,6 +542,14 @@ function addBalcony(x,y,z,side=1) {
 // Туман, пасмурный тонмаппинг и мягкие контактные тени усиливают читаемость материалов.
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
+
+ } catch (mapDetailError) {
+  console.error("Ошибка дополнительных деталей City 17; запускается базовая карта:", mapDetailError);
+  const warning = document.createElement("div");
+  warning.textContent = "CITY 17 · ДОПОЛНИТЕЛЬНЫЕ ДЕТАЛИ НЕ ЗАГРУЗИЛИСЬ";
+  warning.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#241d18;color:#ffd18a;border:1px solid #9a6b38;padding:8px 12px;font:12px monospace;pointer-events:none";
+  document.body.appendChild(warning);
+}
 
 // 6. Подземные туннели и канализационные коллекторы (Y = -6.5) с открытыми люками, водой и лестницами
 const SEWER_Y = -6.5;
