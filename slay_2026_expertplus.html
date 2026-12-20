@@ -391,7 +391,7 @@ for (let ix = 0; ix < roadCoords.length - 1; ix++) {
     const cx = (roadCoords[ix] + roadCoords[ix + 1]) / 2;
     const cz = (roadCoords[iz] + roadCoords[iz + 1]) / 2;
     if (Math.hypot(cx, cz) > MAP_RADIUS - 12) continue;
-    if ((Math.abs(cx) < 35 && Math.abs(cz) < 35) || (Math.abs(cx) < 36 && Math.abs(cz - 128) < 36) || (ix === 6 && iz === 6)) continue;
+    if ((Math.abs(cx) < 35 && Math.abs(cz) < 35) || (Math.abs(cx) < 36 && Math.abs(cz - 128) < 36) || (Math.abs(cx - 96) < 1 && Math.abs(cz - 96) < 1) || (ix === 6 && iz === 6)) continue;
     const w = 40, d = 40, h = 13 + ((ix + iz) % 3) * 3.8;
     const bMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), plasterMats[(ix + iz) % plasterMats.length]);
     bMesh.position.set(cx, h / 2 + 0.24, cz);
