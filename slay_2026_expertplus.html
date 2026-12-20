@@ -402,6 +402,146 @@ for (let ix = 0; ix < roadCoords.length - 1; ix++) {
   }
 }
 
+
+// 5A. Расширенная авторская архитектура: открытый жилой блок, двор и промышленный проход
+// Компоновка вдохновлена реальными восточноевропейскими кварталами, но планировка оригинальная.
+const detailMat = (color, roughness=0.88, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
+const brickDark = detailMat(0x65594d), concreteDark = detailMat(0x77766f), rustMetal = detailMat(0x67452f,0.82,0.35);
+const glassMat = new THREE.MeshStandardMaterial({color:0x9bb7bd, roughness:0.22, metalness:0.18, transparent:true, opacity:0.42});
+const warmLampMat = new THREE.MeshStandardMaterial({color:0xffc477, emissive:0x8c4a16, emissiveIntensity:0.8});
+const grimeMat = detailMat(0x393b38,0.98);
+function addBox(parent, material, x,y,z,w,h,d, rz=0) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+  m.position.set(x,y,z); m.rotation.z=rz; parent.add(m); return m;
+}
+function addTube(parent, material, a, b, radius=0.045) {
+  const va=new THREE.Vector3(...a), vb=new THREE.Vector3(...b), delta=vb.clone().sub(va);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,delta.length(),7),material);
+  m.position.copy(va.add(vb).multiplyScalar(0.5));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize()); parent.add(m); return m;
+}
+function addWindow(parent,x,y,z,w=1.45,h=1.65,front=true) {
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.08),glassMat); pane.position.set(x,y,z); parent.add(pane);
+  const frame=detailMat(0x343b3c,0.72,0.35);
+  addBox(parent,frame,x-w/2,y,z,0.09,h+0.16,0.16); addBox(parent,frame,x+w/2,y,z,0.09,h+0.16,0.16);
+  addBox(parent,frame,x,y-h/2,z,w+0.12,0.09,0.16); addBox(parent,frame,x,y+h/2,z,w+0.12,0.09,0.16);
+  addBox(parent,frame,x,y,z,w,0.055,0.17);
+  if(front) addBox(parent,rustMetal,x,y-h/2-0.18,z+0.18,w+0.34,0.08,0.42);
+}
+function addWallSegment(parent,x,z,w,d,h=3.8,material=plasterMats[2]) {
+  addBox(parent,material,x,h/2,z,w,h,d);
+}
+function addRoomLight(parent,x,y,z,color=0xffc477) {
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),warmLampMat);
+  bulb.position.set(x,y,z); parent.add(bulb);
+  const light=new THREE.PointLight(color,1.15,10,1.8); light.position.set(x,y-0.12,z); parent.add(light);
+}
+function addDetailedResidentialInterior(cx,cz) {
+  const g=new THREE.Group(); g.position.set(cx,0,cz);
+  const floor=detailMat(0x51483c), tile=detailMat(0x77766d), ceiling=detailMat(0x5d5c56);
+  const wall=plasterMats[2], trim=detailMat(0x4a4741), wood=detailMat(0x65472f), metal=detailMat(0x343b3d,0.68,0.42);
+  // 32 x 26 m open building shell, southern entrance left deliberately open.
+  addBox(g,floor,0,0.06,0,32,0.16,26);
+  addWallSegment(g,-16,0,0.55,26,4.2,wall);
+  addWallSegment(g,16,0,0.55,26,4.2,wall);
+  addWallSegment(g,0,-13,32,0.55,4.2,wall);
+  addWallSegment(g,-10,13,12,0.55,4.2,wall);
+  addWallSegment(g,10,13,12,0.55,4.2,wall);
+  // Corridor and four rooms; gaps are actual door openings.
+  addWallSegment(g,-5,2,0.28,17,3.8,wall);
+  addWallSegment(g,5,2,0.28,17,3.8,wall);
+  addWallSegment(g,-10,-5,10,0.28,3.8,wall);
+  addWallSegment(g,10,-5,10,0.28,3.8,wall);
+  addWallSegment(g,-10,8,10,0.28,3.8,wall);
+  addWallSegment(g,10,8,10,0.28,3.8,wall);
+  // Interior lintels, exposed ceiling beams and a damaged plaster ceiling.
+  for(let i=-1;i<=1;i++) addBox(g,trim,i*8,3.95,0,0.22,0.22,25);
+  addBox(g,ceiling,0,4.16,0,31.5,0.18,25.5);
+  addBox(g,trim,0,3.82,-12.1,31,0.12,0.18);
+  // Door leaves left ajar and old frames.
+  [-10,10].forEach(x=>{
+    addBox(g,wood,x,1.05,1.9,0.09,2.1,0.9, x<0?-0.42:0.42);
+    addBox(g,metal,x+(x<0?0.34:-0.34),1.05,1.9,0.06,2.15,0.06);
+  });
+  // Windows along the north facade, radiators, pipes and sills.
+  [-10,-3.3,3.3,10].forEach(x=>{
+    addWindow(g,x,2.45,-12.62,1.55,1.7);
+    addBox(g,metal,x,0.72,-12.05,1.35,0.55,0.24);
+    for(let k=0;k<7;k++) addBox(g,metal,x-0.55+k*0.18,0.72,-11.88,0.045,0.48,0.07);
+  });
+  // A worn communal kitchen, living room and improvised resistance storage.
+  addBox(g,wood,-10.7,0.48,-8.2,4.4,0.8,0.72);
+  addBox(g,trim,-10.7,0.92,-8.2,4.5,0.08,0.78);
+  addBox(g,detailMat(0x6d7773),-12.1,0.55,-3.0,2.4,0.55,0.9);
+  addBox(g,wood,10.4,0.42,-8.5,2.2,0.72,1.15);
+  addBox(g,detailMat(0x59645b),9.9,0.55,-3.2,2.6,0.65,1.1);
+  addBox(g,wood,10.1,0.82,3.3,1.5,0.1,1.1);
+  [-0.62,0.62].forEach(dx=>addBox(g,metal,10.1+dx,0.4,3.3,0.08,0.8,0.08));
+  // Rubble, plaster fragments, scattered papers and crates.
+  for(let i=0;i<34;i++){
+    const x=-14+((i*37)%280)/10, z=-11+((i*19)%210)/10;
+    const shard=new THREE.Mesh(new THREE.BoxGeometry(0.18+(i%4)*0.12,0.035,0.12+(i%3)*0.1),i%3===0?brickDark:concreteDark);
+    shard.position.set(x,0.18,z); shard.rotation.y=(i*1.7)%Math.PI; g.add(shard);
+  }
+  for(let i=0;i<4;i++) addBox(g,wood,-13.5+i*0.72,0.45,5.1,0.62,0.82,0.62);
+  // Electrical conduit and leaking pipe along the corridor ceiling.
+  addTube(g,metal,[-14,3.55,-1],[14,3.55,-1],0.07);
+  addTube(g,rustMetal,[-14,3.2,0.5],[14,3.2,0.5],0.055);
+  addTube(g,metal,[13,3.5,-11],[13,3.5,11],0.07);
+  addRoomLight(g,0,3.55,-1); addRoomLight(g,-10,3.5,4); addRoomLight(g,10,3.5,4);
+  // Small entry sign and a stairwell motif at the back of the block.
+  addBox(g,metal,0,2.9,12.62,3.8,0.65,0.12);
+  addBox(g,warmLampMat,0,2.9,12.53,0.12,0.12,0.05);
+  for(let i=0;i<9;i++){
+    addBox(g,concreteDark,13.3,0.18+i*0.28,8.5-i*0.72,2.5,0.28,0.72);
+  }
+  // Exterior facade bays, rain streaks and a rusted balcony canopy.
+  for(let x=-13;x<=13;x+=4.3){
+    addWindow(g,x,2.55,13.02,1.45,1.65);
+    addTube(g,rustMetal,[x+1.3,4.0,13.35],[x+1.3,0.2,13.35],0.035);
+  }
+  addBox(g,rustMetal,0,3.55,13.65,12,0.12,1.1);
+  scene.add(g);
+  // Collision volumes for the shell and partitions, retaining door openings.
+  colliders.push(
+    {minX:cx-16.3,maxX:cx-15.7,minZ:cz-13,maxZ:cz+13},
+    {minX:cx+15.7,maxX:cx+16.3,minZ:cz-13,maxZ:cz+13},
+    {minX:cx-16,maxX:cx+16,minZ:cz-13.3,maxZ:cz-12.7},
+    {minX:cx-16,maxX:cx-10,minZ:cz+12.7,maxZ:cz+13.3},
+    {minX:cx+10,maxX:cx+16,minZ:cz+12.7,maxZ:cz+13.3}
+  );
+}
+addDetailedResidentialInterior(96,96);
+
+// Дополнительные городские детали: уличные фонари, воздушные кабели, балконы и водостоки.
+function addStreetLamp(x,z) {
+  const g=new THREE.Group(); g.position.set(x,0,z);
+  const pole=detailMat(0x303638,0.72,0.45);
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.12,6.2,8),pole); post.position.y=3.1; g.add(post);
+  addTube(g,pole,[0,5.8,0],[1.1,6.25,0],0.065);
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.18,0.34),pole); hood.position.set(1.25,6.12,0); g.add(hood);
+  const glow=new THREE.PointLight(0xffc98a,0.9,17,1.7); glow.position.set(1.25,5.95,0); g.add(glow);
+  scene.add(g);
+}
+[[-11,-18],[11,-18],[-18,48],[18,48],[76,32],[116,32],[-72,92],[72,160]].forEach(p=>addStreetLamp(p[0],p[1]));
+const overheadMat=detailMat(0x252b2d,0.8,0.4);
+[[-24,0,24,0],[-24,64,24,64],[-24,128,24,128]].forEach(([x1,z1,x2,z2],i)=>{
+  addTube(scene,overheadMat,[x1,8.5,z1],[x2,8.5,z2],0.025);
+  addTube(scene,overheadMat,[x1,9.0,z1+2],[x2,9.0,z2+2],0.018);
+});
+function addBalcony(x,y,z,side=1) {
+  const g=new THREE.Group(); g.position.set(x,y,z);
+  addBox(g,rustMetal,0,0,0,2.7,0.12,1.25);
+  addBox(g,rustMetal,0,0.62,-0.55,2.7,1.15,0.07);
+  for(let i=-1;i<=1;i++) addBox(g,metal,i*0.88,0.58,0.55,0.055,1.1,0.055);
+  addBox(g,metal,0,1.12,0.55,2.8,0.06,0.06);
+  scene.add(g);
+}
+[[-128,5,18],[128,6,-18],[192,5,82],[-192,6,-82],[64,5,192]].forEach(p=>addBalcony(p[0],p[1],p[2]));
+// Туман, пасмурный тонмаппинг и мягкие контактные тени усиливают читаемость материалов.
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
 // 6. Подземные туннели и канализационные коллекторы (Y = -6.5) с открытыми люками, водой и лестницами
 const SEWER_Y = -6.5;
 const tunnelCoords = [-256, -192, -128, -64, 0, 64, 128, 192, 256];
